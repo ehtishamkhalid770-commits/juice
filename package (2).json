@@ -1,9 +1,0 @@
-{
-  "name": "berrio-juice-website",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Berrio strawberry juice 3D website (static)",
-  "scripts": {
-    "build": "rm -rf dist && mkdir dist && cp -r index.html favicon.svg css js vendor assets dist/"
-  }
-}
