@@ -1,0 +1,10 @@
+{
+  "name": "berrio-juice-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Berrio strawberry juice 3D website (static, no build step)",
+  "scripts": {
+    "build": "echo static site, nothing to build",
+    "start": "python3 -m http.server 8000"
+  }
+}
