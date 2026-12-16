@@ -247,21 +247,36 @@ function loadFrames() {
 }
 let sw = 0, sh = 0, lastDrawn = -1, cur = 0;
 function sizeSeq() {
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const dpr = 1;
   sw = seq.width = Math.round(innerWidth * dpr); sh = seq.height = Math.round(innerHeight * dpr); lastDrawn = -1;
 }
-function drawFrame(i) {
+const bmp = new Map(), pend = new Set();
+function want(i) {
+  if (i < 0 || i >= FRAMES || bmp.has(i) || pend.has(i)) return;
   const im = frames[i]; if (!im || !im.naturalWidth) return;
-  const key = i + (sw < sh * 0.9 ? ':' + Math.round(Math.min(cur, 0.07) * 400) : ''); if (key === lastDrawn) return;
+  pend.add(i);
+  createImageBitmap(im).then(b => { pend.delete(i); bmp.set(i, b); }).catch(() => pend.delete(i));
+}
+let lastWant = -99;
+function drawFrame(i) {
+  if (Math.abs(i - lastWant) >= 1) {      // keep a window of pre-decoded frames around the playhead
+    lastWant = i;
+    for (let k = i - 6; k <= i + 18; k++) want(k);
+    for (const [k, b] of bmp) if (k < i - 24 || k > i + 40) { b.close(); bmp.delete(k); }
+  }
+  let src = bmp.get(i), exact = !!src;
+  if (!src) { for (let d = 1; d <= 8 && !src; d++) src = bmp.get(i - d) || bmp.get(i + d); }
+  if (!src) { const im = frames[i]; if (!im || !im.naturalWidth) return; src = im; }
   const portrait = sw < sh * 0.9;
-  const s = portrait ? sh * 0.8 / im.naturalHeight : Math.max(sw / im.naturalWidth, sh / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+  const key = i + (portrait ? ':' + Math.round(Math.min(cur, 0.07) * 400) : '') + (exact ? '' : 'x');
+  if (key === lastDrawn && exact) return;
+  const iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height;
+  const s = portrait ? sh * 0.8 / ih : Math.max(sw / iw, sh / ih), w = iw * s, h = ih * s;
   // on phones the glass starts on the left of the frame, then moves to the centre — follow it
   let dx = (sw - w) / 2;
   if (portrait) { const q = clamp(cur / 0.07, 0, 1), fx = lerp(0.27, 0.5, q * q * (3 - 2 * q)); dx = clamp(sw / 2 - fx * w, sw - w, 0); }
-  sctx.clearRect(0, 0, sw, sh);
-  sctx.drawImage(im, dx, (sh - h) / 2, w, h); lastDrawn = key;
+  sctx.drawImage(src, dx, (sh - h) / 2, w, h); lastDrawn = key;
 }
-
 
 /* ============ buttery smooth scrolling (mouse wheel) ============ */
 const smoothOK = !reduce && fine;

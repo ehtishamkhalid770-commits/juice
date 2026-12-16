@@ -33,11 +33,11 @@ function berryNormal(dir, outN, outP) {
 }
 
 /* ---------- build one berry (shared geometry & materials) ---------- */
-export function buildBerry() {
+export function buildBerry(low = false) {
   const group = new THREE.Group();
 
   // body
-  const geo = new THREE.SphereGeometry(1, 64, 48);
+  const geo = new THREE.SphereGeometry(1, low ? 36 : 64, low ? 28 : 48);
   const pos = geo.attributes.position, nor = geo.attributes.normal;
   const col = new Float32Array(pos.count * 3);
   const cTip = new THREE.Color('#ff7c88'), cMid = new THREE.Color('#e3192f'), cTop = new THREE.Color('#9e0c22'), c = new THREE.Color();
@@ -57,14 +57,14 @@ export function buildBerry() {
   group.add(body);
 
   // seeds (+ little dark pits underneath)
-  const N = 210, seedList = [];
+  const N = low ? 110 : 210, seedList = [];
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), Y = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < N; i++) {
     const y = lerp(0.9, -0.97, (i + 0.5) / N);
     const r = Math.sqrt(1 - y * y), th = i * 2.399963;
     seedList.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
   }
-  const seeds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffd978', roughness: 0.45 }), N);
+  const seeds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, low ? 5 : 10, low ? 4 : 8), new THREE.MeshStandardMaterial({ color: '#ffd978', roughness: 0.45 }), N);
   const pits = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: '#6b0618', roughness: 0.9 }), N);
   const m = new THREE.Matrix4(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), tn = new THREE.Vector3(), yy = new THREE.Vector3();
   const down = new THREE.Vector3(0, -1, 0);
@@ -77,11 +77,12 @@ export function buildBerry() {
     q2.setFromAxisAngle(n, ang);
     const q = q2.multiply(q1);
     ps.copy(p).addScaledVector(n, 0.004);
-    m.compose(ps, q, sc.set(0.026, 0.045, 0.018)); seeds.setMatrixAt(i, m);
+    m.compose(ps, q, low ? sc.set(0.04, 0.066, 0.026) : sc.set(0.026, 0.045, 0.018)); seeds.setMatrixAt(i, m);
     ps.copy(p).addScaledVector(n, -0.006);
     m.compose(ps, q, sc.set(0.042, 0.066, 0.024)); pits.setMatrixAt(i, m);
   });
-  group.add(pits, seeds);
+  if (!low) group.add(pits);
+  group.add(seeds);
 
   // leaves (calyx) — one merged custom geometry
   const leafCount = 9, SEG_T = 10, SEG_S = 4;
@@ -145,7 +146,7 @@ function makeEnv(renderer) {
 
 function makeRenderer(canvas) {
   const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.8;
   r.setClearColor(0x000000, 0);
   return r;
@@ -166,7 +167,7 @@ export function initBackdrop(canvas) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 50, 8000);
   let W = 1, H = 1, camZ = 1000, docH = 4000;
 
-  const template = buildBerry();
+  const template = buildBerry(true);
   const root = new THREE.Group(); scene.add(root);
   let items = [];
 
