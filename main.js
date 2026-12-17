@@ -5,7 +5,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-const money = n => 'Rs ' + n.toLocaleString('en-US');
+const money = n => '$' + n.toFixed(2);
 const safe = fn => { try { fn(); } catch (e) { console.error(e); } };
 
 /* ============ cup illustration (inline SVG) ============ */
@@ -88,12 +88,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
 
 /* ============ flavor cards ============ */
 const FLAVORS = [
-  { id: 'milk', name: 'Classic Strawberry Milk', desc: 'Fresh berries, cold creamy milk and a crown of ice.', price: 450, tag: 'Bestseller', c1: '#ffa6b8', c2: '#ff7894', bg: ['#ffd5dc', '#ffeef0'], o: {} },
-  { id: 'lemo', name: 'Strawberry Lemonade', desc: 'Zesty lemon meets sweet berries. Sunshine in a glass.', price: 420, tag: 'Dairy free', c1: '#ff8f85', c2: '#ffb26b', bg: ['#ffe0d3', '#fff3ec'], o: { level: .66 } },
-  { id: 'blast', name: 'Berry Blast Smoothie', desc: 'Strawberry, banana and yogurt blended thick and silky.', price: 480, tag: 'New', c1: '#f7b0cf', c2: '#e873a8', bg: ['#fbd6e6', '#fff0f6'], o: { chia: true } },
-  { id: 'mint', name: 'Strawberry Mint Cooler', desc: 'Muddled mint, a squeeze of lime and crushed ice.', price: 400, tag: 'Refreshing', c1: '#ff6f8c', c2: '#ff3f62', bg: ['#ffd0d8', '#ffeef1'], o: { mint: true } },
-  { id: 'fizz', name: 'Watermelon Berry Fizz', desc: 'Juicy watermelon and strawberry with a sparkling twist.', price: 430, tag: 'Dairy free', c1: '#ff5675', c2: '#ff2b50', bg: ['#ffc9d3', '#ffe9ed'], o: { level: .7, mint: true } },
-  { id: 'shake', name: 'Strawberry Cream Shake', desc: 'Thick, dreamy shake topped with whipped cream.', price: 520, tag: 'Treat', c1: '#ffc7d4', c2: '#ff98b0', bg: ['#ffe3e8', '#fff7f8'], o: { cream: true, ice: false, level: .56, berry: false } },
+  { id: 'milk', name: 'Classic Strawberry Milk', desc: 'Fresh berries, cold creamy milk and a crown of ice.', price: 6.50, tag: 'Bestseller', c1: '#ffa6b8', c2: '#ff7894', bg: ['#ffd5dc', '#ffeef0'], o: {} },
+  { id: 'lemo', name: 'Strawberry Lemonade', desc: 'Zesty lemon meets sweet berries. Sunshine in a glass.', price: 5.95, tag: 'Dairy free', c1: '#ff8f85', c2: '#ffb26b', bg: ['#ffe0d3', '#fff3ec'], o: { level: .66 } },
+  { id: 'blast', name: 'Berry Blast Smoothie', desc: 'Strawberry, banana and yogurt blended thick and silky.', price: 6.95, tag: 'New', c1: '#f7b0cf', c2: '#e873a8', bg: ['#fbd6e6', '#fff0f6'], o: { chia: true } },
+  { id: 'mint', name: 'Strawberry Mint Cooler', desc: 'Muddled mint, a squeeze of lime and crushed ice.', price: 5.75, tag: 'Refreshing', c1: '#ff6f8c', c2: '#ff3f62', bg: ['#ffd0d8', '#ffeef1'], o: { mint: true } },
+  { id: 'fizz', name: 'Watermelon Berry Fizz', desc: 'Juicy watermelon and strawberry with a sparkling twist.', price: 6.25, tag: 'Dairy free', c1: '#ff5675', c2: '#ff2b50', bg: ['#ffc9d3', '#ffe9ed'], o: { level: .7, mint: true } },
+  { id: 'shake', name: 'Strawberry Cream Shake', desc: 'Thick, dreamy shake topped with whipped cream.', price: 7.50, tag: 'Treat', c1: '#ffc7d4', c2: '#ff98b0', bg: ['#ffe3e8', '#fff7f8'], o: { cream: true, ice: false, level: .56, berry: false } },
 ];
 safe(() => {
   const host = $('#cards');
@@ -118,19 +118,19 @@ safe(() => {
 /* ============ mixer ============ */
 safe(() => {
   const BASES = [
-    { n: 'Strawberry Milk', c: '#ff9bb0', c2: '#ff6f8e', p: 380 },
-    { n: 'Lemonade Fizz', c: '#ff8f85', c2: '#ffb26b', p: 350 },
-    { n: 'Berry Yogurt', c: '#f7b0cf', c2: '#e873a8', p: 400 },
-    { n: 'Watermelon Splash', c: '#ff5675', c2: '#ff2b50', p: 380 },
+    { n: 'Strawberry Milk', c: '#ff9bb0', c2: '#ff6f8e', p: 5.50 },
+    { n: 'Lemonade Fizz', c: '#ff8f85', c2: '#ffb26b', p: 5.00 },
+    { n: 'Berry Yogurt', c: '#f7b0cf', c2: '#e873a8', p: 5.75 },
+    { n: 'Watermelon Splash', c: '#ff5675', c2: '#ff2b50', p: 5.50 },
   ];
   const SIZES = [{ n: 'Small', ml: '300ml', f: 1, l: .5 }, { n: 'Medium', ml: '450ml', f: 1.25, l: .62 }, { n: 'Large', ml: '600ml', f: 1.5, l: .74 }];
-  const EXTRAS = [{ k: 'ice', n: 'Extra ice', p: 0, on: true }, { k: 'mint', n: 'Fresh mint', p: 30 }, { k: 'chia', n: 'Chia seeds', p: 40 }, { k: 'cream', n: 'Whipped cream', p: 60 }];
+  const EXTRAS = [{ k: 'ice', n: 'Extra ice', p: 0, on: true }, { k: 'mint', n: 'Fresh mint', p: 0.50 }, { k: 'chia', n: 'Chia seeds', p: 0.75 }, { k: 'cream', n: 'Whipped cream', p: 1.00 }];
   const st = { b: 0, s: 1, x: { ice: true } };
   const baseEl = $('#mxBase'), sizeEl = $('#mxSize'), exEl = $('#mxExtra'), cup = $('#mxCup');
   baseEl.innerHTML = BASES.map((b, i) => `<button class="chip" data-i="${i}" style="--c:${b.c}"><i></i>${b.n}</button>`).join('');
   sizeEl.innerHTML = SIZES.map((s, i) => `<button class="chip" data-i="${i}">${s.n} <small>${s.ml}</small></button>`).join('');
-  exEl.innerHTML = EXTRAS.map(x => `<button class="chip" data-k="${x.k}">${x.n}${x.p ? ` <small>+${x.p}</small>` : ''}</button>`).join('');
-  const price = () => Math.round((BASES[st.b].p * SIZES[st.s].f + EXTRAS.reduce((a, x) => a + (st.x[x.k] ? x.p : 0), 0)) / 10) * 10;
+  exEl.innerHTML = EXTRAS.map(x => `<button class="chip" data-k="${x.k}">${x.n}${x.p ? ` <small>+${money(x.p)}</small>` : ''}</button>`).join('');
+  const price = () => Math.round((BASES[st.b].p * SIZES[st.s].f + EXTRAS.reduce((a, x) => a + (st.x[x.k] ? x.p : 0), 0)) * 4) / 4;
   function paint(anim) {
     $$('.chip', baseEl).forEach((c, i) => c.classList.toggle('on', i === st.b));
     $$('.chip', sizeEl).forEach((c, i) => c.classList.toggle('on', i === st.s));
@@ -162,12 +162,12 @@ safe(() => {
 /* ============ reviews 3D ring ============ */
 safe(() => {
   const REV = [
-    { n: 'Ayesha K.', r: 'Regular', t: 'The strawberry milk tastes like actual strawberries, not candy. I come every weekend now!' },
-    { n: 'Hamza R.', r: 'Student', t: 'The lemonade fizz saved my summer. So cold, so fresh, and the cup looks amazing in photos.' },
-    { n: 'Sana M.', r: 'Mom of two', t: 'My kids beg for the Berry Blast. I love that it is made with real fruit and no artificial colours.' },
-    { n: 'Bilal A.', r: 'Office team', t: 'We ordered 20 cups for a team meeting. Everyone loved it, delivery was on time and still ice cold.' },
-    { n: 'Zara T.', r: 'Foodie', t: 'Build-your-own is genius. Watermelon base with mint and chia — I am obsessed.' },
-    { n: 'Usman F.', r: 'Gym buddy', t: 'Light, refreshing and not too sweet. The best post-workout drink in town, hands down.' },
+    { n: 'Emily K.', r: 'Regular', t: 'The strawberry milk tastes like actual strawberries, not candy. I come every weekend now!' },
+    { n: 'Tyler R.', r: 'Student', t: 'The lemonade fizz saved my summer. So cold, so fresh, and the cup looks amazing in photos.' },
+    { n: 'Sarah M.', r: 'Mom of two', t: 'My kids beg for the Berry Blast. I love that it is made with real fruit and no artificial colours.' },
+    { n: 'Brandon A.', r: 'Office team', t: 'We ordered 20 cups for a team meeting. Everyone loved it, delivery was on time and still ice cold.' },
+    { n: 'Chloe T.', r: 'Foodie', t: 'Build-your-own is genius. Watermelon base with mint and chia — I am obsessed.' },
+    { n: 'Mason F.', r: 'Gym buddy', t: 'Light, refreshing and not too sweet. The best post-workout drink in town, hands down.' },
   ];
   const ring = $('#ring'), n = REV.length; let idx = 0, drag = null, auto;
   ring.innerHTML = REV.map(r => `<article class="rc"><div><div class="stars">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</div><p>“${r.t}”</p></div><div class="who"><span class="av">${r.n[0]}</span><div><b>${r.n}</b><small>${r.r}</small></div></div></article>`).join('');

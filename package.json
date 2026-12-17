@@ -4,6 +4,11 @@
   "private": true,
   "description": "Berrio strawberry juice 3D website (static)",
   "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
     "build": "rm -rf dist && mkdir dist && cp -r index.html favicon.svg css js vendor assets dist/"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }
